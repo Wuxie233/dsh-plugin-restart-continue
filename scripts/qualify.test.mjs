@@ -69,6 +69,7 @@ const now = 1000
 assert.equal(qualifySession({ header, events: closedInterrupted }, { now: 20 + 1000 }).ok, true)
 assert.equal(qualifySession({ header, events: closedInterrupted, archived: true }, { now }).reason, 'archived')
 assert.equal(qualifySession({ header: { origin: 'subagent', cwd: '/tmp/p' }, events: closedInterrupted }, { now }).reason, 'not-root')
+assert.equal(qualifySession({ header: { origin: 'automation', cwd: '/tmp/p' }, events: closedInterrupted }, { now }).reason, 'not-root')
 assert.equal(qualifySession({ header, events: completed }, { now }).reason, 'not-interrupted')
 assert.equal(qualifySession({
   header,
