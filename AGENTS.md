@@ -1,0 +1,36 @@
+# AGENTS.md
+
+dsh 双半插件：host 启动时冷恢复被打断的用户根对话，通用设置里可关。
+
+## Architecture
+
+- `lib/logic.js` 纯函数：资格判定、去重、24h 窗口、并行上限。
+- `lib/index.js` host 半：注册 `restart-continue` 设置命名空间；启动扫 persistence；`agents.resume` + plugin followup。
+- `lib/client.js` 浏览器半：General Settings → 重启后续跑。
+- Deploy by copy (`install.sh`), never symlink.
+
+## Conventions
+
+- Edit → `./install.sh` → restart dsh web（host 半）；刷新页面（浏览器半）。
+- Package name must stay identical in three places: `package.json` `name`, `lib/client.js` `__ModuleLoader__.load({ id })`, and the `cordis.patch.yml` mount row `name`.
+- Continue source is `{ kind: 'plugin', plugin: '@wuxie/dsh-restart-continue' }`. Do not use `session.prompt` — that attests `kind: 'user'` and would let the model rearm Goal.
+
+## Gotchas & Decisions
+
+- Host `session.list` only probes ≤1KB cold logs for `interrupted`. This plugin inspects eligible roots itself.
+- Resume setup must `agentPresets.mount` the stored preset (`resolveSessionPreset` from the log, not the creation header).
+- Skip `origin: subagent` / `automation`, archived ids, missing `cwd`.
+- Dedup Host `dsh-host-apiproxy` Continue notices and a live `running` agent.
+- `inspect()` balances an open tail in memory; qualification treats that tail as interrupted at the last event time.
+- Parallel cap defaults to 8, newest interruption first.
+
+## Commands
+
+- `./install.sh` — 部署到运行时（幂等）
+- `node scripts/qualify.test.mjs` — 纯函数
+- `node --check lib/client.js`
+- 生效验证：`cd ~/.dsh/profiles/web && node -e "await import('@wuxie/dsh-restart-continue')"`
+
+## Module Map
+
+单包。`lib/logic.js` + `lib/index.js` + `lib/client.js`。权威合同：`SPEC.md`。
