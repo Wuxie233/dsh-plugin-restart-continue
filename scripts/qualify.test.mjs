@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {
   alreadyContinued,
   foldInterruption,
+  foldLoggedRoute,
   isEligibleRoot,
   messageIsResumeNotice,
   normalizeEnabled,
@@ -89,5 +90,11 @@ const picked = pickResumeSet([
   { id: 'mid', at: 2 },
 ], 2)
 assert.deepEqual(picked.map(item => item.id), ['new', 'mid'])
+
+assert.deepEqual(foldLoggedRoute([
+  { type: 'request/header', data: { header: { config: { provider: 'p', model: 'm1' } } } },
+  { type: 'request/header', data: { header: { config: { provider: 'p', model: 'm2', reasoningEffort: 'high' } } } },
+]), { provider: 'p', model: 'm2', reasoningEffort: 'high' })
+assert.equal(foldLoggedRoute(closedInterrupted), undefined)
 
 console.log('ok')
