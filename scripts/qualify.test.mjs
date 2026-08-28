@@ -96,6 +96,12 @@ assert.deepEqual(foldLoggedRoute([
   { type: 'request/header', data: { header: { config: { provider: 'p', model: 'm1' } } } },
   { type: 'request/header', data: { header: { config: { provider: 'p', model: 'm2', reasoningEffort: 'high' } } } },
 ]), { provider: 'p', model: 'm2', reasoningEffort: 'high' })
+assert.deepEqual(foldLoggedRoute([
+  { type: 'request/header', data: { header: {
+    config: { provider: 'p', model: 'm', reasoningEffort: 'high' },
+    adapterDefaults: { reasoningEffort: true },
+  } } },
+]), { provider: 'p', model: 'm' })
 assert.equal(foldLoggedRoute(closedInterrupted), undefined)
 
 assert.equal(resolveSessionPreset({ header: { agentPreset: 'standard' }, events: [] }), 'standard')

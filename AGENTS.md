@@ -17,13 +17,15 @@ dsh 双半插件：host 启动时冷恢复被打断的用户根对话，通用�
 
 ## Gotchas & Decisions
 
-- Host `session.list` only probes ≤1KB cold logs for `interrupted`. This plugin inspects eligible roots itself.
-- Resume setup must `installModelSelection` (log request header, else `agentDefaultModel`) and `agentPresets.mount` the stored preset (`resolveSessionPreset` in `lib/logic.js` from the log, not the creation header). Host `session.prompt` does this; a bare `agents.resume` does not. Do not import `resolveSessionPreset` from `@deepseek-ai/dsh-agent-presets` — that export is gone.
+- Verified against DSH HEAD `5858da2d27`. `installModelSelection(agentCtx, ModelSelectionRef)` still lives on `@deepseek-ai/dsh-agent`. `sessionPersistence.inspect(id)` returns `{ meta, events }`; `list()` returns headers. `createUserMessage` still takes `source: { kind: 'plugin', plugin, form: 'notice', summary }`. `workspaceRegistry.archivedSessionIds` is a `readonly SessionId[]`.
+- Host `session.list` at HEAD only lists (≤1KB cold probe for `interrupted` as a hint). It does **not** cold-resume or send a Continue. `dsh-host-apiproxy` is gone. This plugin still owns the Goal-disarm plugin Continue notice and inspects eligible roots itself.
+- Resume setup must `installModelSelection` (logged `requestHeader()`, skipping adapter-defaulted `reasoningEffort`, else `agentDefaultModel`) and `agentPresets.mount` the stored preset (`resolveSessionPreset` in `lib/logic.js` from the log, not the creation header). Host `session.prompt` does this; a bare `agents.resume` does not. Do not import `resolveSessionPreset` from `@deepseek-ai/dsh-agent-presets` — that export is gone.
 - Skip `origin: subagent` / `automation`, archived ids, missing `cwd`.
-- Dedup Host `dsh-host-apiproxy` Continue notices and a live `running` agent.
+- Dedup a live `running` agent and any existing plugin Continue from this package, `restart-continue`, or a leftover `dsh-host-apiproxy` notice in older logs.
 - `inspect()` balances an open tail in memory; qualification treats that tail as interrupted at the last event time.
 - Parallel cap defaults to 8, newest interruption first.
-- Browser `createSnapshotStore` is `@deepseek-ai/dsh-client-store` (platform seed). `@deepseek-ai/dsh-client-runtime/client` is no longer in the module table.
+- Browser `createSnapshotStore` is `@deepseek-ai/dsh-client-store` (PLATFORM_MODULES seed). `@deepseek-ai/dsh-client-runtime/client` is not in the module table. Client `require()` also hits `react`, `react/jsx-runtime`, `react-dom`, `react-dom/client`, `@deepseek-ai/cordis`, `@deepseek-ai/dsh-client-ui-slots`, `@deepseek-ai/dsh-client-ui-primitives`. Settings row: `ctx.slots.inject('settings.general.item', ...)`.
+- `dsh.client.inject` package-name edges stay informational; runtime service inject is `exports.inject` in `lib/client.js`.
 
 ## Commands
 

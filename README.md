@@ -13,7 +13,7 @@
 - 卡在审批 / 提问 / Plan 确认也会续跑。
 - 子代理不主动拉起。
 - 已归档、空对话、已正常结束、超过 24 小时、已经 Continue 过的都跳过。
-- 与 Host `dsh-host-apiproxy` 的中断续跑去重：同一会话每轮启动最多一条 Continue。
+- Host `session.list` 只列会话，不会自动续跑。同一会话每轮启动最多一条 Continue；旧日志里若已有 `dsh-host-apiproxy` 通知也跳过。
 
 Continue 文案沿用 Host 的 “Continue the work that was interrupted by a restart.”，并提醒：先看工作区；只读/幂等可重试；有副作用先核对，不要盲目重放。
 

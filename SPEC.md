@@ -50,15 +50,15 @@ An agent is mid-turn. The host process dies. On the next boot those conversation
 - Settings off: those conversations stay cold; no model request from this plugin.
 - Interrupted subagent: not started by this plugin.
 - Interrupted more than 24h ago: not started.
-- One Continue per session per boot, including when Host `session.list` would also schedule `dsh-host-apiproxy`.
+- One Continue per session per boot. Host `session.list` at DSH HEAD does not schedule a Continue; still skip a leftover `dsh-host-apiproxy` notice in older logs.
 
 ## Seams
 
 - Qualification is a pure fold over `{ header, events }` plus `now`.
-- Resume uses `ctx.agents.resume` with unpublished setup that installs model selection (logged request header, else `agentDefaultModel`) and mounts the stored preset (local `resolveSessionPreset` over the log + `agentPresets.mount`).
+- Resume uses `ctx.agents.resume` with unpublished setup that installs model selection (logged `requestHeader()`, skipping adapter-defaulted effort, else `agentDefaultModel`) and mounts the stored preset (local `resolveSessionPreset` over the log + `agentPresets.mount`).
 - Wake uses `agent.followup(createUserMessage({ source: { kind: 'plugin', plugin: '@wuxie/dsh-restart-continue', form: 'notice' } }))`.
 - Do not call `session.prompt` (that attests `kind: 'user'` and would let the model rearm Goal).
-- Dedup: skip when the agent is already `running`; skip when a plugin Continue notice from this package or `dsh-host-apiproxy` already follows the interrupted turn.
+- Dedup: skip when the agent is already `running`; skip when a plugin Continue notice from this package, `restart-continue`, or leftover `dsh-host-apiproxy` already follows the interrupted turn. Host `session.list` no longer auto-continues.
 
 ## Constraints
 
