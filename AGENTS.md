@@ -23,6 +23,7 @@ dsh 双半插件：host 启动时冷恢复被打断的用户根对话，通用�
 - Dedup Host `dsh-host-apiproxy` Continue notices and a live `running` agent.
 - `inspect()` balances an open tail in memory; qualification treats that tail as interrupted at the last event time.
 - Parallel cap defaults to 8, newest interruption first.
+- Browser `createSnapshotStore` is `@deepseek-ai/dsh-client-store` (platform seed). `@deepseek-ai/dsh-client-runtime/client` is no longer in the module table.
 
 ## Commands
 
