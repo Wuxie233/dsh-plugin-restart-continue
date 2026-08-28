@@ -18,7 +18,7 @@ dsh 双半插件：host 启动时冷恢复被打断的用户根对话，通用�
 ## Gotchas & Decisions
 
 - Host `session.list` only probes ≤1KB cold logs for `interrupted`. This plugin inspects eligible roots itself.
-- Resume setup must `installModelSelection` (log request header, else `agentDefaultModel`) and `agentPresets.mount` the stored preset (`resolveSessionPreset` from the log, not the creation header). Host `session.prompt` does this; a bare `agents.resume` does not.
+- Resume setup must `installModelSelection` (log request header, else `agentDefaultModel`) and `agentPresets.mount` the stored preset (`resolveSessionPreset` in `lib/logic.js` from the log, not the creation header). Host `session.prompt` does this; a bare `agents.resume` does not. Do not import `resolveSessionPreset` from `@deepseek-ai/dsh-agent-presets` — that export is gone.
 - Skip `origin: subagent` / `automation`, archived ids, missing `cwd`.
 - Dedup Host `dsh-host-apiproxy` Continue notices and a live `running` agent.
 - `inspect()` balances an open tail in memory; qualification treats that tail as interrupted at the last event time.

@@ -8,6 +8,7 @@ import {
   normalizeEnabled,
   pickResumeSet,
   qualifySession,
+  resolveSessionPreset,
 } from '../lib/logic.js'
 
 assert.equal(normalizeEnabled(undefined), true)
@@ -96,5 +97,12 @@ assert.deepEqual(foldLoggedRoute([
   { type: 'request/header', data: { header: { config: { provider: 'p', model: 'm2', reasoningEffort: 'high' } } } },
 ]), { provider: 'p', model: 'm2', reasoningEffort: 'high' })
 assert.equal(foldLoggedRoute(closedInterrupted), undefined)
+
+assert.equal(resolveSessionPreset({ header: { agentPreset: 'standard' }, events: [] }), 'standard')
+assert.equal(resolveSessionPreset({
+  header: { agentPreset: 'standard' },
+  events: [{ type: 'agent-preset/selected', data: { agentPreset: 'minimal' } }],
+}), 'minimal')
+assert.equal(resolveSessionPreset({ header: {}, events: [] }), undefined)
 
 console.log('ok')

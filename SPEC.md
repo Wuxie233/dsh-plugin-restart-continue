@@ -55,7 +55,7 @@ An agent is mid-turn. The host process dies. On the next boot those conversation
 ## Seams
 
 - Qualification is a pure fold over `{ header, events }` plus `now`.
-- Resume uses `ctx.agents.resume` with unpublished setup that installs model selection (logged request header, else `agentDefaultModel`) and mounts the stored preset (`resolveSessionPreset` + `agentPresets.mount`).
+- Resume uses `ctx.agents.resume` with unpublished setup that installs model selection (logged request header, else `agentDefaultModel`) and mounts the stored preset (local `resolveSessionPreset` over the log + `agentPresets.mount`).
 - Wake uses `agent.followup(createUserMessage({ source: { kind: 'plugin', plugin: '@wuxie/dsh-restart-continue', form: 'notice' } }))`.
 - Do not call `session.prompt` (that attests `kind: 'user'` and would let the model rearm Goal).
 - Dedup: skip when the agent is already `running`; skip when a plugin Continue notice from this package or `dsh-host-apiproxy` already follows the interrupted turn.
