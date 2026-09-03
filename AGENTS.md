@@ -17,7 +17,7 @@ dsh 双半插件：host 启动时冷恢复被打断的用户根对话，通用�
 
 ## Gotchas & Decisions
 
-- Verified against DSH HEAD `5858da2d27`. `installModelSelection(agentCtx, ModelSelectionRef)` still lives on `@deepseek-ai/dsh-agent`. `sessionPersistence.inspect(id)` returns `{ meta, events }`; `list()` returns headers. `createUserMessage` still takes `source: { kind: 'plugin', plugin, form: 'notice', summary }`. `workspaceRegistry.archivedSessionIds` is a `readonly SessionId[]`.
+- Verified against DSH 0.1.2-alpha.5 (`b4a2a68`). `installModelSelection(agentCtx, ModelSelectionRef)` still lives on `@deepseek-ai/dsh-agent`. `sessionPersistence.list()` returns `{ header, revision, eventCount?, sizeBytes? }`; there is no `inspect()`. Read a cold log with `open(id, 'read')` + `read()` + `close()`. Live sessions use `snapshotEvents()`, not `.events`. `createUserMessage` still takes `source: { kind: 'plugin', plugin, form: 'notice', summary }`. `workspaceRegistry.archivedSessionIds` is a `readonly SessionId[]`.
 - Host `session.list` at HEAD only lists (≤1KB cold probe for `interrupted` as a hint). It does **not** cold-resume or send a Continue. `dsh-host-apiproxy` is gone. This plugin still owns the Goal-disarm plugin Continue notice and inspects eligible roots itself.
 - Resume setup must `installModelSelection` (logged `requestHeader()`, skipping adapter-defaulted `reasoningEffort`, else `agentDefaultModel`) and `agentPresets.mount` the stored preset (`resolveSessionPreset` in `lib/logic.js` from the log, not the creation header). Host `session.prompt` does this; a bare `agents.resume` does not. Do not import `resolveSessionPreset` from `@deepseek-ai/dsh-agent-presets` — that export is gone.
 - Skip `origin: subagent` / `automation`, archived ids, missing `cwd`.

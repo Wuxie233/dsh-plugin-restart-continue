@@ -13,7 +13,7 @@ An agent is mid-turn. The host process dies. On the next boot those conversation
 ## In scope
 
 - Ordinary user root conversations (`header.origin` is not `subagent` or `automation`).
-- Latest turn is `interrupted` (including an open tail that inspect balances with synthetic closers).
+- Latest turn is `interrupted` (including an open tail that a persistence `open`/`read` balances with synthetic closers).
 - Interruption timestamp is within the last 24 hours.
 - Cold-resume the Agent, then send one plugin-source Continue notice.
 - Conversations waiting on approval / question / plan review still continue.
@@ -71,4 +71,4 @@ An agent is mid-turn. The host process dies. On the next boot those conversation
 ## Assumptions
 
 - Eligible roots resume in parallel, capped at 8.
-- Projection-cache `interrupted` is a hint only; inspect (or live events) is authoritative for the 24h timestamp.
+- Projection-cache `interrupted` is a hint only; persistence `open`/`read` (or live `snapshotEvents()`) is authoritative for the 24h timestamp.
