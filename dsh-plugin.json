@@ -1,0 +1,64 @@
+{
+  "$schema": "urn:dsh-std:manifest:0.15",
+  "manifestVersion": "0.15",
+  "id": "dev.starpivot.restart-continue",
+  "name": "restart-continue",
+  "version": "0.1.1",
+  "facets": {
+    "host": {
+      "entry": "lib/index.js",
+      "apiVersion": "v1alpha1"
+    }
+  },
+  "requires": {
+    "contracts": []
+  },
+  "permissions": [],
+  "contributes": {
+    "commands": [],
+    "x-dev.dsh-std.extensions": [
+      {
+        "id": "dev.starpivot.restart-continue.host",
+        "apiVersion": "plugins.starpivot.dev/v1",
+        "kind": "HostPlugin",
+        "name": "dev.starpivot.restart-continue",
+        "spec": {
+          "services": [
+            "agents",
+            "sessionPersistence",
+            "workspaceRegistry",
+            "settings",
+            "sessions",
+            "agentPresets",
+            "agentDefaultModel"
+          ]
+        }
+      },
+      {
+        "id": "dev.starpivot.restart-continue.browser",
+        "apiVersion": "browser.ui.dsh/v1alpha1",
+        "kind": "LocalModule",
+        "name": "dev.starpivot.restart-continue.browser",
+        "spec": {
+          "module": "lib/client.js",
+          "requirements": [
+            {
+              "apiVersion": "ui.dsh/v1alpha1",
+              "kind": "ContributionHost",
+              "spec": {
+                "surfaces": [
+                  {
+                    "apiVersion": "plugins.starpivot.dev/v1",
+                    "kind": "WebPlugin",
+                    "mode": "local-module"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "subscriptions": []
+}

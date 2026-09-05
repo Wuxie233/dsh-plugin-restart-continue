@@ -13,22 +13,10 @@
     },
     "./package.json": "./package.json"
   },
-  "dsh": {
-    "client": {
-      "inject": [
-        "@deepseek-ai/dsh-client-store",
-        "@deepseek-ai/dsh-client-ui-primitives",
-        "@deepseek-ai/dsh-client-ui-settings",
-        "@deepseek-ai/dsh-settings"
-      ],
-      "platform": "web"
-    }
-  },
   "license": "MIT",
-  "peerDependencies": {
-    "@deepseek-ai/dsh-agent": ">=0.1.0-rc.6",
-    "@deepseek-ai/dsh-llm": ">=0.1.0-rc.6",
-    "@deepseek-ai/dsh-settings": ">=0.1.0-rc.6",
-    "@deepseek-ai/schemastery": "^3.18.1"
-  }
+  "peerDependencies": {},
+  "files": [
+    "lib/",
+    "dsh-plugin.json"
+  ]
 }
