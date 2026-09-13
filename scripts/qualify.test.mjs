@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {
   alreadyContinued,
+  asEvents,
   foldInterruption,
   foldLoggedRoute,
   isEligibleRoot,
@@ -14,6 +15,21 @@ import {
 assert.equal(normalizeEnabled(undefined), true)
 assert.equal(normalizeEnabled(true), true)
 assert.equal(normalizeEnabled(false), false)
+
+// Corrupt/legacy rows: a non-array `events` value must never throw.
+for (const bad of ['nonsense', { 0: 'x' }, 42, null, undefined, true]) {
+  assert.deepEqual(asEvents(bad), [])
+  assert.deepEqual(foldInterruption(bad), { interrupted: false, at: null })
+  assert.equal(alreadyContinued(bad), false)
+  assert.equal(foldLoggedRoute(bad), undefined)
+  assert.equal(resolveSessionPreset({ header: {}, events: bad }), undefined)
+}
+assert.deepEqual(asEvents([{ type: 'turn/start', time: 1 }]), [{ type: 'turn/start', time: 1 }])
+// qualifySession on a session whose events row is corrupt must reject, not throw.
+assert.equal(qualifySession(
+  { header: { cwd: '/tmp/p' }, events: 'garbage', archived: false },
+  { now: 1000 },
+).ok, false)
 
 assert.equal(isEligibleRoot({ cwd: '/tmp/p' }), true)
 assert.equal(isEligibleRoot({ cwd: '/tmp/p', origin: 'subagent' }), false)
