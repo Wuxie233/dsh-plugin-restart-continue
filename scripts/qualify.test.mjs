@@ -100,6 +100,19 @@ assert.equal(qualifySession({ header, events: closedInterrupted }, {
   now: 20 + 24 * 60 * 60 * 1000 + 1,
 }).reason, 'stale')
 assert.equal(qualifySession({ header, events: open }, { now: 10 + 1000 }).ok, true)
+assert.equal(qualifySession({ header, events: closedInterrupted }, {
+  now: 20 + 24 * 60 * 60 * 1000,
+}).ok, true)
+
+// Official Schedule delivers into ordinary roots with source.kind=schedule.
+for (const kind of ['schedule', 'automation']) {
+  const events = [
+    ...closedInterrupted.slice(0, 1),
+    { type: 'user/message', time: 11, data: { source: { kind } } },
+    ...closedInterrupted.slice(1),
+  ]
+  assert.equal(qualifySession({ header, events }, { now }).reason, 'automatic-turn')
+}
 
 const picked = pickResumeSet([
   { id: 'old', at: 1 },
