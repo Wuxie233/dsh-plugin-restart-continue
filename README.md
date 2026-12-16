@@ -49,6 +49,12 @@ Continue 文案沿用 Host 的 “Continue the work that was interrupted by a re
 
 ## 验证
 
+- 不重启的自检（列出每个根会话的判定结果，含 archived / not-interrupted / stale 原因）：
+  `DSH_HOME=/root/.dsh-official-base node scripts/selfcheck.mjs`（加 `--json` 出机器可读结果）
+- 重启后看决策日志（host 的 ctx.logger 在产品 profile 没有 console exporter，插件把每一行同时打到 stdout）：
+  `pm2 logs dsh-web --lines 300 --nostream | grep restart-continue`
+  正常应看到 `apply: mounted`、`settings namespace ... registered`、`scanned N session(s); verdicts {...}`，
+  命中时为 `qualified <id>` / `resumed <id> on ds/...`。
 - 纯函数：`node scripts/qualify.test.mjs`
 - `node --check lib/client.js`；ESM 的 `index.js` / `logic.js` 复制为 `.mjs` 再查
 - 部署后：`cd ~/.dsh/profiles/web && node -e "await import('@wuxie/dsh-restart-continue')"`
